@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RollerBall セットアップ手順（Unity 6.3 LTS / ML-Agents 4.0.0）</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f4c81;
+      --primary-light: #eff6ff;
+      --accent: #059669;
+      --accent-light: #ecfdf5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "BIZ UDPGothic", "BIZ UDPゴシック", "Meiryo", "メイリオ", "Hiragino Kaku Gothic ProN", "ヒラギノ角ゴシック", sans-serif;
+      line-height: 1.75;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    header {
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      color: var(--primary);
+    }
+
+    h2 {
+      margin: 36px 0 12px;
+      font-size: 1.25rem;
+      color: var(--primary);
+      border-left: 5px solid var(--primary);
+      padding-left: 12px;
+    }
+
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 1.05rem;
+    }
+
+    p { margin: 8px 0 12px; }
+
+    .lead { color: var(--muted); margin: 0; }
+
+    .notice {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin: 16px 0 24px;
+      font-size: 0.95rem;
+    }
+
+    .os-switcher {
+      display: flex;
+      gap: 8px;
+      margin: 20px 0;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+    }
+
+    .os-tab {
+      flex: 1;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .os-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .step-title {
+      margin: 0 0 12px;
+      padding-left: 0;
+      border-left: none;
+      font-size: 1.15rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .cmd-block {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin: 10px 0 14px;
+    }
+
+    .cmd-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      padding: 4px 12px;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .copy-btn.copied {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      font-family: "Consolas", "Menlo", monospace;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    code {
+      font-family: "Consolas", "Menlo", monospace;
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .success-box {
+      background: var(--accent-light);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    .success-box strong {
+      color: var(--accent);
+    }
+
+    .warn-box {
+      background: var(--primary-light);
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--primary);
+    }
+
+    .os-panel[hidden] { display: none; }
+    ol, ul { padding-left: 22px; margin: 8px 0; }
+    li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>RollerBall セットアップ手順（コピペ用ガイド）</h1>
+      <p class="lead">Unity 6.3 LTS (6000.3.30f1) / com.unity.ml-agents 4.0.0 / Python 3.10 / mlagents 1.1.0</p>
+    </header>
+
+    <div class="notice">
+      <strong>動作確認の現状：</strong> Mac（Apple Silicon M1）での Python 環境構築と <code>mlagents-learn --help</code> 起動のみ実測済みです。Windows 実機でのセットアップおよび Unity 6.3 上での学習・推論は未検証です。
+    </div>
+
+    <div class="os-switcher" role="tablist" aria-label="OS 切り替え">
+      <button type="button" class="os-tab active" role="tab" aria-selected="true" data-os-target="windows">Windows（PowerShell）</button>
+      <button type="button" class="os-tab" role="tab" aria-selected="false" data-os-target="mac">Mac（ターミナル）</button>
+    </div>
+
+    <section class="step-card">
+      <h2 class="step-title"><span class="step-num">1</span>Python 環境の構築</h2>
+      <p>リポジトリを取得し、リポジトリ直下に仮想環境 <code>mlagents-env</code> を作成します。Windows で <code>git</code> が未導入の場合は先に Git を導入してください（Git を入れたら PowerShell を開き直してから次へ進んでください）。</p>
+
+      <div class="cmd-block">
+        <div class="cmd-header">
+          <span>リポジトリ取得（Windows / Mac 共通・git 前提）</span>
+          <button type="button" class="copy-btn">コピー</button>
+        </div>
+        <pre><code>git clone https://github.com/tamayuma02-stack/rollerball-mlagents.git
+cd rollerball-mlagents</code></pre>
+      </div>
+
+      <div class="os-panel" data-os="windows">
+        <div class="cmd-block">
+          <div class="cmd-header">
+            <span>Windows で git が未導入の場合の前提コマンド（Git を入れたら PowerShell を開き直してから次へ）</span>
+            <button type="button" class="copy-btn">コピー</button>
+          </div>
+          <pre><code>winget install -e --id Git.Git</code></pre>
+        </div>
+        <p>GitHub から ZIP で入手した場合、展開フォルダ名は <code>rollerball-mlagents-main</code> になるので、そのフォルダへ <code>cd rollerball-mlagents-main</code> で移動してから次のブロック解除を実行してください。</p>
+        <div class="cmd-block">
+          <div class="cmd-header">
+            <span>ZIP でダウンロードした場合のブロック解除（展開フォルダ <code>rollerball-mlagents-main</code> 内で実行）</span>
+            <button type="button" class="copy-btn">コピー</button>
+          </div>
+          <pre><code>Get-ChildItem -Recurse | Unblock-File</code></pre>
+        </div>
+        <p>PowerShell で自動セットアップスクリプトを実行します。Python 3.10 が無い場合は <code>winget</code> の案内が出ます。</p>
+        <div class="cmd-block">
+          <div class="cmd-header">
+            <span>Windows PowerShell（CPU 版）</span>
+            <button type="button" class="copy-btn">コピー</button>
+          </div>
+          <pre><code>powershell -ExecutionPolicy Bypass -File .\setup\setup_windows.ps1</code></pre>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-header">
+            <span>Windows PowerShell（NVIDIA GPU / CUDA 12.1 を使う場合）</span>
+            <button type="button" class="copy-btn">コピー</button>
+          </div>
+          <pre><code>powershell -ExecutionPolicy Bypass -File .\setup\setup_windows.ps1 -Gpu</code></pre>
+        </div>
+        <p>※ 既存の <code>mlagents-env</code> に <code>mlagents-learn</code> がある場合は導入をスキップするため、CPU 版と GPU 版を切り替えるときは <code>mlagents-env</code> フォルダを削除してから再実行してください。</p>
+        <p>仮想環境有効化（<code>Activate.ps1</code>）などが実行ポリシーで止まる場合は、次を実行してください。</p>
+        <div class="cmd-block">
+          <div class="cmd-header">
+            <span>実行ポリシー許可（必要な場合のみ）</span>
+            <button type="button" class="copy-btn">コピー</button>
+          </div>
+          <pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre>
+        </div>
+      </div>
+
+      <div class="os-panel" data-os="mac" hidden>
+        <p>ターミナルで Mac 用セットアップスクリプトを実行します（<code>uv</code> があれば優先使用し、無ければ <code>python3.10</code> を使用します）。</p>
+        <div class="cmd-block">
+          <div class="cmd-header">
+            <span>Mac ターミナル</span>
+            <button type="button" class="copy-btn">コピー</button>
+          </div>
+          <pre><code>bash setup/setup_mac.sh</code></pre>
+        </div>
+      </div>
+
+      <div class="success-box">
+        <strong>成功するとこう表示される：</strong> 末尾に <code>usage: mlagents-learn [-h] ...</code> のヘルプ一覧と「セットアップが完了しました。」が表示されます。
+      </div>
+    </section>
+
+    <section class="step-card">
+      <h2 class="step-title"><span class="step-num">2</span>Unity Hub で Unity 6.3 LTS をインストール</h2>
+      <ol>
+        <li>Unity 公式サイトから Unity Hub をダウンロードしてインストールします。</li>
+        <li>Unity Hub の「インストール」タブから <strong>Unity 6.3 LTS（6000.3.30f1）</strong> を選択してインストールします。</li>
+        <li>ビルドモジュールには、お使いの OS 向け（Windows Build Support / Mac Build Support）を含めてください。</li>
+      </ol>
+      <div class="success-box">
+        <strong>成功するとこう表示される：</strong> Unity Hub の「インストール」一覧に <code>6000.3.30f1</code> のカードが表示されます。
+      </div>
+      <div class="notice">
+        <strong>補足（新しい Unity 6 系を使う場合）：</strong> 2026-12-04 に Mac の Unity <code>6000.6.12f1</code> でも動作を確認済みです（コンパイルエラー 0 件、シーン自動生成、学習で Mean Reward 1.0 到達、<code>.onnx</code> の書き出しと取り込みまで確認）。6.6 系など新しい Unity 6 で開くと ML-Agents パッケージが <code>4.0.0</code> から <code>4.2.0</code> に自動で上がりますが、Python 側（<code>mlagents 1.1.0</code>）はそのままで接続・学習できました。Unity Hub に入っている新しい Unity 6 をそのまま使っても問題ありません（迷ったら推奨版 6.3 LTS）。
+      </div>
+    </section>
+
+    <section class="step-card">
+      <h2 class="step-title"><span class="step-num">3</span>プロジェクトを開き、入力設定を変更する</h2>
+      <ol>
+        <li>Unity Hub の「プロジェクト」タブで <strong>Add → Add project from disk</strong> をクリックし、<code>rollerball-mlagents</code> フォルダを選択します。</li>
+        <li>プロジェクトが開いたら、<code>Packages/manifest.json</code> により <code>com.unity.ml-agents</code> (4.0.0) が自動で読み込まれます。</li>
+        <li>メニュー <strong>Edit → Project Settings → Player → Other Settings → Configuration</strong> を開きます。</li>
+        <li><strong>Active Input Handling</strong> を <strong>Both（または Input Manager (Old)）</strong> に変更し、確認ダイアログで「Apply / Restart」を押します。</li>
+      </ol>
+      <div class="warn-box">
+        <strong>注意：</strong> <code>Active Input Handling</code> が <code>Input System Package (New)</code> になっている場合は <strong>Both（または Input Manager (Old)）</strong> に変えてください（そのまま Play すると <code>InvalidOperationException</code> が発生します）。
+      </div>
+      <div class="success-box">
+        <strong>成功するとこう表示される：</strong> 再起動後、Console ウィンドウに赤いコンパイルエラーが出ず、Package Manager に <code>ML Agents 4.0.0</code> が表示されます。
+      </div>
+    </section>
+
+    <section class="step-card">
+      <h2 class="step-title"><span class="step-num">4</span>メニューで RollerBall シーンを自動生成</h2>
+      <ol>
+        <li>Unity エディタ上部メニューの <strong>RollerBall → シーンを自動生成</strong> をクリックします。</li>
+        <li>灰色の床（<code>Floor</code>）・茶色の立方体（<code>Target</code>）・青い球（<code>RollerAgent</code>）とカメラ設定が自動配置されます。</li>
+      </ol>
+      <div class="success-box">
+        <strong>成功するとこう表示される：</strong> Console に <code>RollerBall シーンを生成しました: Assets/Scenes/RollerBall.unity</code> と表示され、Game ビューに灰色の床・青い球・茶色の立方体が映ります。
+      </div>
+    </section>
+
+    <section class="step-card">
+      <h2 class="step-title"><span class="step-num">5</span>Play でヒューリスティック操作を確認</h2>
+      <ol>
+        <li>Hierarchy で <code>RollerAgent</code> を選択し、Inspector の <code>Behavior Parameters → Behavior Type</code> を <strong>Heuristic Only</strong> に変更します。</li>
+        <li>Unity 上部の <strong>Play</strong> ボタンを押し、<strong>矢印キー</strong> または <strong>WASD キー</strong> で青いボールを操作します。</li>
+        <li>確認が終わったら Play を停止し、<code>Behavior Type</code> を <strong>Default</strong> に戻して <code>Ctrl+S</code>（Mac は <code>Cmd+S</code>）でシーンを保存します。</li>
+      </ol>
+      <div class="success-box">
+        <strong>成功するとこう表示される：</strong> キー操作に応じて青いボールが床の上を転がり、茶色の立方体に近づくと位置がランダムにリセットされます。
+      </div>
+    </section>
+
+    <section class="step-card">
+      <h2 class="step-title"><span class="step-num">6</span>学習を実行する</h2>
+      <p>仮想環境を有効化してから、<code>mlagents-learn</code> を起動します。</p>
+
+      <div class="os-panel" data-os="windows">
+        <div class="cmd-block">
+          <div class="cmd-header">
+            <span>Windows PowerShell（仮想環境の有効化 → 学習開始）</span>
+            <button type="button" class="copy-btn">コピー</button>
+          </div>
+          <pre><code>.\mlagents-env\Scripts\Activate.ps1
+mlagents-learn config/RollerBall.yaml --run-id=RollerBall-1</code></pre>
+        </div>
+      </div>
+
+      <div class="os-panel" data-os="mac" hidden>
+        <div class="cmd-block">
+          <div class="cmd-header">
+            <span>Mac ターミナル（仮想環境の有効化 → 学習開始）</span>
+            <button type="button" class="copy-btn">コピー</button>
+          </div>
+          <pre><code>source mlagents-env/bin/activate
+mlagents-learn config/RollerBall.yaml --run-id=RollerBall-1</code></pre>
+        </div>
+      </div>
+
+      <p><code>Start training by pressing the Play button in the Unity Editor.</code> と表示されたら、Unity エディタの <strong>Play</strong> ボタンを押します。<code>Mean Reward</code> が <code>1.000</code> 付近になったら <code>Ctrl+C</code> で停止できます。</p>
+
+      <div class="cmd-block">
+        <div class="cmd-header">
+          <span>途中から学習を再開する（<code>--resume</code>：前回のチェックポイントを引き継いで続行）</span>
+          <button type="button" class="copy-btn">コピー</button>
+        </div>
+        <pre><code>mlagents-learn config/RollerBall.yaml --run-id=RollerBall-1 --resume</code></pre>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-header">
+          <span>同じ ID で最初からやり直す（<code>--force</code>：既存の学習結果を上書きして初期化）</span>
+          <button type="button" class="copy-btn">コピー</button>
+        </div>
+        <pre><code>mlagents-learn config/RollerBall.yaml --run-id=RollerBall-1 --force</code></pre>
+      </div>
+
+      <div class="success-box">
+        <strong>成功するとこう表示される：</strong> <code>[INFO] RollerBall. Step: 19000. ... Mean Reward: 1.000. Std of Reward: 0.000. Training.</code> のように平均報酬が 1.0 付近まで上昇し、<code>results/RollerBall-1/RollerBall.onnx</code> が生成されます。
+      </div>
+    </section>
+
+    <section class="step-card">
+      <h2 class="step-title"><span class="step-num">7</span>学習済みモデルで推論する</h2>
+      <ol>
+        <li>生成された <code>results/RollerBall-1/RollerBall.onnx</code> を Unity プロジェクトの <code>Assets/</code> フォルダへコピーします。</li>
+        <li>Hierarchy で <code>RollerAgent</code> を選択し、Inspector の <code>Behavior Parameters → Model</code> 欄に <code>RollerBall</code> アセットをドラッグ＆ドロップします。</li>
+        <li><code>Behavior Type</code> が <strong>Default</strong> または <strong>Inference Only</strong> であることを確認し、<strong>Play</strong> ボタンを押します。</li>
+      </ol>
+      <div class="success-box">
+        <strong>成功するとこう表示される：</strong> キー操作をしなくても、青いボールが床から落ちずに茶色の立方体に向かって自動で転がり続けます。
+      </div>
+    </section>
+
+    <section class="step-card">
+      <h2 class="step-title"><span class="step-num">8</span>学習の高速化（任意）</h2>
+      <p>より速く学習したい場合は、ビルドした実行ファイルや複数エージェント配置（<code>RollerArea</code> プレハブを 9 個配置）を使います。</p>
+
+      <p>※ 以下の <code>--env=RollerBall</code> は、ビルドした <code>RollerBall.exe</code> をリポジトリ直下に置いた場合の例です。<code>Build</code> フォルダに出力したなら <code>--env=Build/RollerBall</code> のように拡張子なしのパスを指定してください。</p>
+
+      <div class="cmd-block">
+        <div class="cmd-header">
+          <span>ビルド済みアプリを指定して学習（描画なし・単体実行 / 直下配置の例、Build 出力なら --env=Build/RollerBall）</span>
+          <button type="button" class="copy-btn">コピー</button>
+        </div>
+        <pre><code>mlagents-learn config/RollerBall.yaml --run-id=RollerBall-hs-1 --env=RollerBall --no-graphics</code></pre>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-header">
+          <span>ビルド済みアプリを複数同時起動して学習（8並列の例 / 直下配置の例、Build 出力なら --env=Build/RollerBall）</span>
+          <button type="button" class="copy-btn">コピー</button>
+        </div>
+        <pre><code>mlagents-learn config/RollerBall.yaml --run-id=RollerBall-hs-2 --env=RollerBall --num-envs=8</code></pre>
+      </div>
+
+      <div class="success-box">
+        <strong>成功するとこう表示される：</strong> 書籍の計測例では、エディタ実行 196 秒に対し、アプリ化で 176 秒、<code>--num-envs=8</code> で 62 秒、1 シーン 9 エリア配置で 33 秒まで短縮されます。
+      </div>
+    </section>
+
+    <h2>つまずきポイント</h2>
+    <ul>
+      <li><strong><code>InvalidOperationException</code> が出る：</strong> Player Settings の <code>Active Input Handling</code> が <code>Input System Package (New)</code> のままです。<strong>Both（または Input Manager (Old)）</strong> に変更して再起動してください。</li>
+      <li><strong><code>No module named 'pkg_resources'</code>：</strong> <code>setuptools</code> 70 以降で起きます。セットアップスクリプトでは <code>setuptools&lt;70</code> を固定しています。</li>
+      <li><strong>PowerShell で <code>Activate.ps1</code> が拒否される：</strong> <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> を実行してください。</li>
+      <li><strong>Windows ファイアウォールの警告：</strong> ポート 5004 のローカル通信を「許可」してください。</li>
+      <li><strong>YAML に日本語コメントを書かない：</strong> Windows 環境で読み込み失敗するため、<code>config/RollerBall.yaml</code> は ASCII のみにしています。</li>
+    </ul>
+
+    <h2>書籍（第2章）との主な差分</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th>書籍（第2章）</th>
+          <th>本リポジトリ（2026年構成）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Unity / ML-Agents</td>
+          <td>Unity 2020.3.38f1 / 2.2.1-exp.1</td>
+          <td>Unity 6.3 LTS (6000.3.30f1) / 4.0.0</td>
+        </tr>
+        <tr>
+          <td>Python / PyTorch</td>
+          <td>Python 3.8 / torch~=1.7.1 / mlagents 0.28.0</td>
+          <td>Python 3.10 / torch~=2.2.1 / mlagents 1.1.0</td>
+        </tr>
+        <tr>
+          <td>速度 API / 推論</td>
+          <td><code>Rigidbody.velocity</code> / Barracuda (<code>NNModel</code>)</td>
+          <td><code>Rigidbody.linearVelocity</code> / Inference Engine (<code>ModelAsset</code>)</td>
+        </tr>
+        <tr>
+          <td>Vector Observation</td>
+          <td>6 個（Target X/Z, 自分 X/Z, 速度 X/Z）</td>
+          <td>同じ（6 個：Target X/Z, 自分 X/Z, 速度 X/Z）</td>
+        </tr>
+        <tr>
+          <td>シーン準備</td>
+          <td>手動でオブジェクト配置・設定</td>
+          <td>メニュー「RollerBall/シーンを自動生成」で一括作成</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function initOsTabs() {
+        var tabs = document.querySelectorAll(".os-tab");
+        var panels = document.querySelectorAll(".os-panel");
+
+        function selectOs(targetOs) {
+          for (var i = 0; i < tabs.length; i++) {
+            var isActive = tabs[i].getAttribute("data-os-target") === targetOs;
+            tabs[i].classList.toggle("active", isActive);
+            tabs[i].setAttribute("aria-selected", isActive ? "true" : "false");
+          }
+          for (var j = 0; j < panels.length; j++) {
+            var matches = panels[j].getAttribute("data-os") === targetOs;
+            panels[j].hidden = !matches;
+          }
+        }
+
+        for (var k = 0; k < tabs.length; k++) {
+          tabs[k].addEventListener("click", function () {
+            var target = this.getAttribute("data-os-target");
+            if (target) {
+              selectOs(target);
+            }
+          });
+        }
+      }
+
+      function selectElementText(element) {
+        if (!window.getSelection || !document.createRange) {
+          return false;
+        }
+        var selection = window.getSelection();
+        var range = document.createRange();
+        range.selectNodeContents(element);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return true;
+      }
+
+      function markButtonFeedback(button, label, isSuccess) {
+        if (!button) {
+          return;
+        }
+        var original = button.getAttribute("data-original-label") || button.textContent;
+        button.setAttribute("data-original-label", original);
+        button.textContent = label;
+        if (isSuccess) {
+          button.classList.add("copied");
+        }
+        if (button._resetTimer) {
+          clearTimeout(button._resetTimer);
+        }
+        button._resetTimer = setTimeout(function () {
+          button.textContent = original;
+          button.classList.remove("copied");
+        }, 1800);
+      }
+
+      function fallbackCopy(codeEl, button) {
+        selectElementText(codeEl);
+        var copied = false;
+        try {
+          if (document.queryCommandSupported && document.queryCommandSupported("copy")) {
+            copied = document.execCommand("copy");
+          } else {
+            copied = document.execCommand("copy");
+          }
+        } catch (err) {
+          copied = false;
+        }
+        if (copied) {
+          markButtonFeedback(button, "コピーしました", true);
+        } else {
+          markButtonFeedback(button, "選択しました（Ctrl+C）", false);
+        }
+      }
+
+      function initCopyButtons() {
+        var buttons = document.querySelectorAll(".copy-btn");
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].addEventListener("click", function () {
+            var button = this;
+            var block = button.closest(".cmd-block");
+            if (!block) {
+              return;
+            }
+            var codeEl = block.querySelector("pre code") || block.querySelector("pre");
+            if (!codeEl) {
+              return;
+            }
+            var text = codeEl.textContent || "";
+
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+              navigator.clipboard.writeText(text).then(function () {
+                markButtonFeedback(button, "コピーしました", true);
+              }).catch(function () {
+                fallbackCopy(codeEl, button);
+              });
+            } else {
+              fallbackCopy(codeEl, button);
+            }
+          });
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        initOsTabs();
+        initCopyButtons();
+      });
+    })();
+  </script>
+</body>
+</html>
