@@ -90,8 +90,10 @@ mlagents-learn --help
 ### 2. Unity Hub で Unity 6.3 LTS をインストール
 
 1. Unity Hub をインストールして起動します（https://unity.com/download）。
-2. 「インストール」タブから **Unity 6.3 LTS (`6000.3.30f1`)** をインストールします。
-3. モジュール選択で、利用 OS 向けのビルドサポート（Windows Build Support / Mac Build Support）を含めます。
+2. Unity ID でサインインします（無ければ作成します）。
+3. **Personal（無料）ライセンス** を有効化します。
+4. 「インストール」タブから **Unity 6.3 LTS (`6000.3.30f1`)** をインストールします。
+5. モジュール選択で、利用 OS 向けのビルドサポート（Windows Build Support / Mac Build Support）を含めます。
 
 > **補足（新しい Unity 6 系を使う場合）**: 2026-12-04 に Mac の Unity **6000.6.12f1** でも動作を確認済みです（コンパイルエラー 0 件、シーン自動生成、学習で Mean Reward 1.0 到達、`.onnx` の書き出しと取り込みまで確認）。
 > 6.6 系など新しい Unity 6 で開くと `com.unity.ml-agents` が `4.0.0` から `4.2.0` に自動で上がりますが、Python 側（`mlagents 1.1.0`）はそのままで接続・学習できました。Unity Hub に入っている新しい Unity 6 をそのまま使っても構いません（迷ったら推奨版 6.3 LTS を選んでください）。
